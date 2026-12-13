@@ -1,121 +1,600 @@
- <htmi>
-    <head>
-         <title>C M D FOOD</title>
-   
-         </head>
-         <boby>  
-             <heaader>
-                <h1> C M D FOOD</h1>
-                <tl> WELLCOME TO C M D FOOD</tl>
-             </heaader>
-              
-             <div> </div>
-            
-            <h2>About Our Brand </h2>
-        <h4>
-          Welcome to our Food Haven!
-          
-          At our food page, we celebrate the rich diversity of culinary delights from around the world. Whether you're a seasoned chef or a curious foodie, there's something here for everyone. Explore mouth-watering recipes, discover cooking tips, and learn about the cultural significance of various dishes.
-          
-          From savory appetizers to decadent desserts, we aim to inspire your cooking adventures. Dive into our collection of easy-to-follow recipes that cater to all tastes and dietary preferences. Each recipe is crafted with love and designed to bring joy to your table.
-          
-          Join us on this delicious journey, where every meal is an opportunity to create memories and share experiences. Let’s embark on a flavorful adventure together!
-          
-          ---
-          
-          Feel free to modify any part of it to better fit your vision for the page!</h4>
-             </sectio>
-                <article>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11221b">
+    <meta name="description" content="CMD Food — West African classics and contemporary kitchen plates, cooked fresh to order for pickup and delivery.">
+    <title>CMD Food — Nigerian &amp; Contemporary Kitchen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="food-style.css">
+  </head>
+  <body>
+    <div class="announcement">
+      <div class="wrap announcement-inner">
+        <span><strong>Open daily</strong> · 11:00 AM – 10:00 PM</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>Free delivery over <strong>$35</strong> · Use code <strong>WELCOME10</strong> for 10% off</span>
+      </div>
+    </div>
 
+    <header class="site-header">
+      <nav class="nav wrap" aria-label="Main navigation">
+        <a class="brand" href="#home">
+          <span class="brand-mark" aria-hidden="true">CMD</span>
+          <span class="brand-text">
+            <strong>CMD Food</strong>
+            <small>Kitchen &amp; Grill</small>
+          </span>
+        </a>
 
-         <section id="contact-form">
-<h2>Place-Order &Eat-here</h2>
-   <form method="POST" action="place-order.php">
-    <table width="50%" boder="1px">
-        <thead>
-           <tr> 
-         <th>TYPE</th>
-         <th>INGREDIENT</th>
-       <th>PRICE</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-        <td>FRUIT </td>
-        <td>pepper,meat,plantain</td>
-         <td>$18.99</td>
-      </tr>
-      <tr>
-        <td>PEPPER RONI  </td>  
-        <td>pepper,chicken,onion</td>
-        <td>$21.99</td>
-           </tr>
-           <tr>
-             <td>CHICKEN and BEEF  </td>
-               <td>lesspapper,morebeef,morechicken</td>
-             <td>$16.99</td>
-          </tr>              
-           <tr>
-        <td>ONION</td>
-      <td>pepper,moreonino,beef,chicken,cumcumber</td>
-          <td>21.99</td>
-           </tr>
-    </tbody>
-        </thead>
-    </table>
-   <h2>Delivery</h2>
-    <input name="deliverymethod" types="radio"  value="delivery"/> delivery<br />
-      <input name="deliverymethod" type="radio"  value="pickup" /> pickup<br />
-      
+        <div class="nav-links">
+          <a href="#menu">Menu</a>
+          <a href="#story">Kitchen</a>
+          <a href="#visit">Hours &amp; Pickup</a>
+        </div>
 
-          <h4>Address</h4>
-          <input name="address1" placeholder="address line 1" class="lg-input" /><br />
-           <input name="address2" placeholder="address line 2" class="lg-input" /><br />
+        <div class="nav-actions">
+          <button type="button" class="orders-btn" id="openOrders" aria-label="View recent orders" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+              <rect x="9" y="3" width="6" height="4" rx="1"/>
+              <path d="M9 12h6M9 16h4"/>
+            </svg>
+            <span>Orders</span>
+          </button>
 
+          <button type="button" class="cart-link" id="openCart" aria-label="Open your order">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 6h15l-1.5 9h-12z"/>
+              <path d="M6 6L5 3H2"/>
+              <circle cx="9.5" cy="20" r="1.5"/>
+              <circle cx="17.5" cy="20" r="1.5"/>
+            </svg>
+            <span>Order</span>
+            <span class="cart-count" id="cartCount">0</span>
+          </button>
+        </div>
+      </nav>
+    </header>
 
-               <input name="city" placeholder="city" class="sm-input" />
-               <input name="state" placeholder="state" class="sm-input" /><br />
-               <input name="zip" placeholder="zip code" class="sm-input" />
-                <br />
+    <main>
+      <section class="hero" id="home">
+        <div class="wrap hero-layout">
+          <div class="hero-content">
+            <div class="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Kitchen open · Avg. prep 15–25 min</span>
+            </div>
 
-                <br />
+            <h1>Smoky jollof, slow-simmered soups &amp; open-flame grill.</h1>
 
+            <p class="hero-lead">
+              A neighborhood kitchen serving traditional Nigerian dishes alongside crisp, market-fresh bowls. Every plate is seasoned in small batches and cooked to order.
+            </p>
 
+            <div class="hero-cta">
+              <a class="btn-primary" href="#menu">
+                Browse the menu
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7"/>
+                </svg>
+              </a>
+              <button type="button" class="btn-secondary" id="heroFeaturedBtn">
+                Order Smoky Jollof
+              </button>
+            </div>
 
+            <dl class="hero-stats">
+              <div>
+                <dt>Dishes</dt>
+                <dd>18 cooked to order</dd>
+              </div>
+              <div>
+                <dt>Pickup</dt>
+                <dd>Ready in 15–25 min</dd>
+              </div>
+              <div>
+                <dt>Rating</dt>
+                <dd>4.9 / 5 (320+ orders)</dd>
+              </div>
+            </dl>
+          </div>
 
+          <div class="hero-visual">
+            <figure class="hero-frame">
+              <img src="https://www.etsu.edu/international/pictures/christmas/nigeria_jollof_rice-quote-social.jpg" alt="Smoky Nigerian Jollof rice plated with sweet fried plantain" fetchpriority="high">
+              <figcaption class="hero-caption">
+                <div>
+                  <span class="caption-label">Chef's Board · No. 07</span>
+                  <strong>Party-Style Nigerian Jollof &amp; Dodo</strong>
+                </div>
+                <span class="caption-price">$14.99</span>
+              </figcaption>
+            </figure>
 
-                  <br /><br />
-                 <h3><button type="submit">PLACE-ORDER</button></h3>
-                  </form>
-                </section>
+            <button type="button" class="hero-aside-card" id="heroSuyaBtn" aria-label="Customize Beef Suya">
+              <img class="aside-thumb" src="https://cheflolaskitchen.com/wp-content/uploads/2023/05/nigerian-suya-27.jpg" alt="Grilled Beef Suya skewers">
+              <div class="aside-copy">
+                <span class="aside-tag">Open-flame pairing</span>
+                <strong>Beef Suya &amp; Yaji</strong>
+                <p>Char-grilled skewers with red onions · $15.99</p>
+              </div>
+              <span class="aside-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </section>
 
-                <link rel="stylesheet" href="s/stcsyle.css" /> 
-<p>THANK YOU FOR COMING </p>
+      <section class="standards" aria-label="Kitchen standards">
+        <div class="wrap standards-grid">
+          <div class="standard-item">
+            <span class="standard-num">01</span>
+            <div>
+              <strong>Real stock &amp; slow-roasted pepper bases</strong>
+              <p>Scotch bonnet, tatashe, and onions blended and reduced daily before service.</p>
+            </div>
+          </div>
+          <div class="standard-item">
+            <span class="standard-num">02</span>
+            <div>
+              <strong>Custom heat &amp; portion sizing</strong>
+              <p>Choose mild, medium, or extra hot, plus extra sides and kitchen notes per dish.</p>
+            </div>
+          </div>
+          <div class="standard-item">
+            <span class="standard-num">03</span>
+            <div>
+              <strong>Hot pickup or local delivery</strong>
+              <p>Packed in vented containers so fried plantain stays crisp and soups arrive piping hot.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-   <section id="food-menu">
-  <h2 class="food-menu-heading">
-  Food Menu
-  </h2>
- <div class="food-menu-container container">
- <div class="food-menu-item">
-  <div class="food-image">
-    <img src="e23cab1083df88bc0b515f621794d3ee.mp4h" alt="">
-  </div>
- <div class="food-description">
-  <h2 class="food title"> Food menu item 1</h2> 
-<p>This food is soon coming</p>
-<p class="price"PRICE:8#877; 78000></p>
-</div>
-     </div>
- </div>
-   </section>
+      <section class="menu-section" id="menu">
+        <div class="wrap">
+          <div class="menu-header">
+            <div>
+              <span class="section-kicker">Full Menu</span>
+              <h2>Plates, swallows &amp; sides</h2>
+            </div>
+            <p class="menu-subtitle">Click any dish to adjust spice level, portion size, or add-ons, or use <strong>+</strong> for quick add.</p>
+          </div>
 
+          <div class="menu-toolbar">
+            <div class="search-box">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="M21 21l-4.35-4.35"/>
+              </svg>
+              <input type="search" id="menuSearch" placeholder="Search jollof, suya, egusi, plantain..." aria-label="Search menu items">
+              <button type="button" class="clear-search" id="clearSearch" aria-label="Clear search" hidden>×</button>
+            </div>
 
+            <div class="toolbar-controls">
+              <label class="sort-control">
+                <span>Sort</span>
+                <select id="menuSort" aria-label="Sort menu">
+                  <option value="featured">Featured</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="time-asc">Fastest Prep</option>
+                </select>
+              </label>
+            </div>
+          </div>
 
-            </head>
-            </body> 
+          <div class="filter-bar">
+            <div class="filters" id="categoryFilters" role="group" aria-label="Filter menu by category">
+              <button type="button" class="filter active" data-filter="All" aria-pressed="true">All <span class="filter-count" data-count="All">18</span></button>
+              <button type="button" class="filter" data-filter="Nigerian" aria-pressed="false">Nigerian Classics <span class="filter-count" data-count="Nigerian">12</span></button>
+              <button type="button" class="filter" data-filter="Mains" aria-pressed="false">Grill &amp; Mains <span class="filter-count" data-count="Mains">2</span></button>
+              <button type="button" class="filter" data-filter="Bowls" aria-pressed="false">Bowls <span class="filter-count" data-count="Bowls">2</span></button>
+              <button type="button" class="filter" data-filter="Sides" aria-pressed="false">Sides &amp; Salads <span class="filter-count" data-count="Sides">2</span></button>
+            </div>
 
+            <div class="tag-filters" id="tagFilters" role="group" aria-label="Filter menu by attribute">
+              <button type="button" class="tag-pill" data-tag="spicy" aria-pressed="false">Spicy</button>
+              <button type="button" class="tag-pill" data-tag="signature" aria-pressed="false">Chef's Pick</button>
+              <button type="button" class="tag-pill" data-tag="quick" aria-pressed="false">Under 15 min</button>
+              <button type="button" class="tag-pill" data-tag="veg" aria-pressed="false">Plant-Forward</button>
+              <button type="button" class="tag-pill" data-tag="saved" aria-pressed="false">Saved</button>
+            </div>
+          </div>
 
+          <div class="results-meta" id="resultsMeta" aria-live="polite"></div>
 
+          <div class="menu-grid" id="menuGrid" aria-live="polite"></div>
+        </div>
+      </section>
 
+      <section class="story-section" id="story">
+        <div class="wrap story-layout">
+          <div class="story-media">
+            <img src="https://images.unsplash.com/photo-1649255653482-98835d2a5f42?auto=format&fit=crop&w=900&q=85" alt="Freshly plated rice and roasted vegetables" loading="lazy">
+            <div class="story-badge">
+              <span>Regional Nigerian &amp; Modern Plates</span>
+            </div>
+          </div>
 
+          <div class="story-content">
+            <span class="section-kicker">Our Kitchen</span>
+            <h2>Built around the pantry, not shortcuts.</h2>
+            <p>
+              From smoky firewood-style jollof and yaji-crusted beef suya to palm-fruit banga, egusi, and earthen ofada stew, CMD Food brings regional West African cooking together with crisp everyday bowls.
+            </p>
+            <p>
+              Whether you're ordering a solo lunch bowl or putting together a full weekend spread with pounded yam, moi moi, and puff puff, everything is cooked fresh to your heat preference.
+            </p>
+
+            <div class="regional-highlights">
+              <div>
+                <strong>Southwest</strong>
+                <span>Ofada &amp; Ayamase · Moi Moi</span>
+              </div>
+              <div>
+                <strong>South-South</strong>
+                <span>Banga &amp; Starch · Afang Soup</span>
+              </div>
+              <div>
+                <strong>Northern</strong>
+                <span>Beef Suya · Kilishi · Miyan Kuka</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="visit-section" id="visit">
+        <div class="wrap visit-grid">
+          <div class="visit-card">
+            <span class="section-kicker">Hours</span>
+            <h3>Kitchen &amp; Pickup</h3>
+            <ul class="hours-list">
+              <li><span>Mon – Thu</span><strong>11:00 AM – 9:30 PM</strong></li>
+              <li><span>Fri – Sat</span><strong>11:00 AM – 10:30 PM</strong></li>
+              <li><span>Sunday</span><strong>12:00 PM – 9:00 PM</strong></li>
+            </ul>
+          </div>
+
+          <div class="visit-card">
+            <span class="section-kicker">Fulfillment</span>
+            <h3>Pickup &amp; Local Delivery</h3>
+            <p>Counter pickup is ready in 15–25 minutes with zero fees. Local delivery is $3.50, or free on orders over $35.</p>
+            <button type="button" class="inline-link" id="visitOrderBtn">Review current order →</button>
+          </div>
+
+          <div class="visit-card">
+            <span class="section-kicker">Catering &amp; Trays</span>
+            <h3>Group Orders</h3>
+            <p>Hosting family dinner or an office lunch? Build your tray right in the menu and adjust portions per dish.</p>
+            <a class="inline-link" href="#menu">Explore party platters →</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="footer-brand">
+          <span class="brand-mark" aria-hidden="true">CMD</span>
+          <div>
+            <strong>CMD Food</strong>
+            <p>Nigerian classics &amp; contemporary kitchen · Cooked to order.</p>
+          </div>
+        </div>
+        <div class="footer-links">
+          <a href="#menu">Menu</a>
+          <a href="#story">Our Kitchen</a>
+          <a href="#visit">Hours</a>
+        </div>
+        <p class="footer-copy">© <span id="year"></span> CMD Food</p>
+      </div>
+    </footer>
+
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Dish Customization Modal -->
+    <div class="modal" id="dishModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+      <div class="modal-card">
+        <button type="button" class="modal-close" id="closeModal" aria-label="Close dish details">×</button>
+        <div class="modal-media" id="modalMedia">
+          <img id="modalImg" src="" alt="">
+          <span class="modal-badge" id="modalBadge"></span>
+        </div>
+        <div class="modal-body">
+          <div class="modal-head">
+            <div>
+              <span class="modal-meta-line" id="modalMeta"></span>
+              <h2 id="modalTitle"></h2>
+            </div>
+            <strong class="modal-base-price" id="modalBasePrice"></strong>
+          </div>
+          <p class="modal-desc" id="modalDesc"></p>
+
+          <form id="customizeForm" class="customize-form">
+            <fieldset class="option-group">
+              <legend>Portion Size</legend>
+              <div class="choice-grid" id="sizeChoices">
+                <label class="choice-chip">
+                  <input type="radio" name="size" value="Regular" data-extra="0" checked>
+                  <span>Regular</span>
+                  <small>Included</small>
+                </label>
+                <label class="choice-chip">
+                  <input type="radio" name="size" value="Large" data-extra="4">
+                  <span>Large Plate</span>
+                  <small>+$4.00</small>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="option-group">
+              <legend>Spice Level</legend>
+              <div class="choice-grid choice-grid-3" id="spiceChoices">
+                <label class="choice-chip">
+                  <input type="radio" name="spice" value="Mild">
+                  <span>Mild</span>
+                </label>
+                <label class="choice-chip">
+                  <input type="radio" name="spice" value="Medium" checked>
+                  <span>Medium</span>
+                </label>
+                <label class="choice-chip">
+                  <input type="radio" name="spice" value="Extra Hot">
+                  <span>Extra Hot</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="option-group">
+              <legend>Add Extras <span class="optional-label">(optional)</span></legend>
+              <div class="addon-list" id="addonChoices">
+                <label class="addon-row">
+                  <span>
+                    <input type="checkbox" name="addon" value="Fried Plantain" data-price="3.00">
+                    <span>Side of Sweet Plantain</span>
+                  </span>
+                  <small>+$3.00</small>
+                </label>
+                <label class="addon-row">
+                  <span>
+                    <input type="checkbox" name="addon" value="Extra Protein" data-price="4.50">
+                    <span>Extra Grilled Protein</span>
+                  </span>
+                  <small>+$4.50</small>
+                </label>
+                <label class="addon-row">
+                  <span>
+                    <input type="checkbox" name="addon" value="Chilled Zobo" data-price="3.50">
+                    <span>Chilled Spiced Zobo Drink</span>
+                  </span>
+                  <small>+$3.50</small>
+                </label>
+              </div>
+            </fieldset>
+
+            <label class="note-field">
+              <span>Kitchen note <small>(optional)</small></span>
+              <input type="text" id="dishNote" maxlength="100" placeholder="e.g., Sauce on the side, no onions">
+            </label>
+
+            <div class="modal-footer">
+              <div class="modal-qty">
+                <button type="button" id="modalQtyDec" aria-label="Decrease quantity">−</button>
+                <span id="modalQtyValue">1</span>
+                <button type="button" id="modalQtyInc" aria-label="Increase quantity">+</button>
+              </div>
+              <button type="submit" class="btn-primary modal-submit" id="modalSubmitBtn">
+                Add to order · $0.00
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order & Checkout Drawer -->
+    <aside class="cart-panel" id="cartPanel" role="dialog" aria-modal="true" aria-label="Your order" aria-hidden="true">
+      <div class="cart-head">
+        <div class="cart-head-top">
+          <div>
+            <h2 id="drawerTitle">Your order <span id="cartTitleCount"></span></h2>
+            <p class="drawer-subtitle" id="drawerSubtitle">Review items or switch between delivery &amp; pickup</p>
+          </div>
+          <button type="button" class="close-cart" id="closeCart" aria-label="Close order drawer">×</button>
+        </div>
+
+        <ol class="order-steps" id="orderSteps" aria-label="Order progress">
+          <li class="step-pill active" data-step-pill="cart"><span>1</span> Bag</li>
+          <li class="step-pill" data-step-pill="checkout"><span>2</span> Details</li>
+          <li class="step-pill" data-step-pill="receipt"><span>3</span> Status</li>
+        </ol>
+      </div>
+
+      <!-- Step 1: Cart View -->
+      <div class="drawer-view" id="cartView">
+        <div class="drawer-scroll">
+          <div class="fulfillment-switch" role="group" aria-label="Order fulfillment method">
+            <button type="button" class="fulfillment-btn active" data-mode="delivery" aria-pressed="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              <span>Delivery</span>
+            </button>
+            <button type="button" class="fulfillment-btn" data-mode="pickup" aria-pressed="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              <span>Pickup · Free</span>
+            </button>
+          </div>
+
+          <div class="delivery-meter" id="deliveryMeter">
+            <div class="meter-row">
+              <span class="meter-text" id="orderNote">Free delivery on orders over $35.00.</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+          </div>
+
+          <div class="cart-items" id="cartItems"></div>
+
+          <div class="upsell-strip" id="upsellStrip" hidden>
+            <div class="upsell-head">
+              <span class="upsell-title">Complete your meal</span>
+              <span class="upsell-sub">Popular sides</span>
+            </div>
+            <div class="upsell-list" id="upsellList"></div>
+          </div>
+
+          <div class="promo-card" id="promoCard">
+            <div class="promo-row">
+              <input type="text" id="promoInput" placeholder="Promo code (try WELCOME10)" aria-label="Promo code">
+              <button type="button" id="applyPromo">Apply</button>
+            </div>
+            <p class="promo-status" id="promoStatus" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="cart-total">
+          <div class="total-breakdown">
+            <div class="total-row">
+              <span>Subtotal</span>
+              <strong id="subtotal">$0.00</strong>
+            </div>
+            <div class="total-row" id="discountRow" hidden>
+              <span>Discount <small id="discountLabel"></small></span>
+              <strong class="discount-val" id="discountAmount">-$0.00</strong>
+            </div>
+            <div class="total-row">
+              <span id="deliveryLabel">Delivery</span>
+              <strong id="deliveryFee">$0.00</strong>
+            </div>
+          </div>
+          <div class="total-row grand">
+            <span>Total</span>
+            <strong id="total">$0.00</strong>
+          </div>
+          <div class="cart-actions">
+            <button type="button" class="btn-primary checkout-btn" id="checkout" disabled>Proceed to checkout</button>
+            <button type="button" class="clear-cart-btn" id="clearCart" hidden>Clear order</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Checkout Details View -->
+      <form class="drawer-view checkout-view" id="checkoutView" hidden>
+        <div class="drawer-scroll">
+          <div class="checkout-top-row">
+            <button type="button" class="back-step-btn" id="backToCart">← Back to bag</button>
+            <span class="checkout-mode-badge" id="checkoutModeBadge">Delivery</span>
+          </div>
+
+          <div class="checkout-summary-pill" id="checkoutSummaryPill"></div>
+
+          <div class="form-section">
+            <h3 class="form-section-title">Contact</h3>
+            <div class="form-row-2">
+              <label class="field">
+                <span>Full name</span>
+                <input type="text" id="customerName" required placeholder="Adaeze Okafor" autocomplete="name">
+              </label>
+
+              <label class="field">
+                <span>Phone number</span>
+                <input type="tel" id="customerPhone" required placeholder="(555) 234-5678" autocomplete="tel">
+              </label>
+            </div>
+          </div>
+
+          <div class="form-section" id="deliveryFields">
+            <h3 class="form-section-title">Delivery Address</h3>
+            <label class="field">
+              <span>Street address</span>
+              <input type="text" id="deliveryAddress" placeholder="248 Market Street, Apt 4B" autocomplete="street-address">
+            </label>
+            <label class="field">
+              <span>Drop-off instructions <small>(optional)</small></span>
+              <input type="text" id="deliveryNotes" placeholder="Leave with front desk or ring bell">
+            </label>
+          </div>
+
+          <div class="form-section">
+            <h3 class="form-section-title" id="timingLabel">Estimated timing</h3>
+            <div class="choice-grid choice-grid-3" id="timingChoices">
+              <label class="choice-chip">
+                <input type="radio" name="orderTiming" value="ASAP (20–30 min)" checked>
+                <span>ASAP</span>
+                <small>20–30m</small>
+              </label>
+              <label class="choice-chip">
+                <input type="radio" name="orderTiming" value="In 45 minutes">
+                <span>45 min</span>
+                <small>Scheduled</small>
+              </label>
+              <label class="choice-chip">
+                <input type="radio" name="orderTiming" value="In 1 hour">
+                <span>1 hour</span>
+                <small>Scheduled</small>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="section-title-row">
+              <h3 class="form-section-title">Kitchen &amp; Courier Tip</h3>
+              <span class="tip-preview" id="tipPreview">$0.00</span>
+            </div>
+            <div class="tip-grid" id="tipChoices" role="group" aria-label="Select tip percentage">
+              <button type="button" class="tip-btn active" data-tip="0" aria-pressed="true">No tip</button>
+              <button type="button" class="tip-btn" data-tip="0.1" aria-pressed="false">10%</button>
+              <button type="button" class="tip-btn" data-tip="0.15" aria-pressed="false">15%</button>
+              <button type="button" class="tip-btn" data-tip="0.2" aria-pressed="false">20%</button>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="form-section-title">Payment method</h3>
+            <div class="choice-grid">
+              <label class="choice-chip">
+                <input type="radio" name="paymentMethod" value="Pay at handoff" checked>
+                <span>Pay at handoff</span>
+                <small>Card/Cash</small>
+              </label>
+              <label class="choice-chip">
+                <input type="radio" name="paymentMethod" value="Card (Demo)">
+                <span>Card (Demo)</span>
+                <small>Instant</small>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkout-footer">
+          <div class="checkout-mini-total">
+            <span>Total due (incl. tip)</span>
+            <strong id="checkoutFinalTotal">$0.00</strong>
+          </div>
+          <button type="submit" class="btn-primary checkout-btn" id="placeOrderBtn">Place order</button>
+        </div>
+      </form>
+
+      <!-- Step 3: Live Confirmation / Recent Orders View -->
+      <div class="drawer-view receipt-view" id="receiptView" hidden>
+        <div class="drawer-scroll">
+          <div id="receiptContent"></div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-order-bar" id="mobileOrderBar" hidden>
+      <button type="button" class="mobile-order-btn" id="mobileOrderBtn">
+        <span>View order (<strong id="mobileOrderCount">0</strong>)</span>
+        <strong id="mobileOrderTotal">$0.00</strong>
+      </button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="food-app.js" defer></script>
+  </body>
+</html>
