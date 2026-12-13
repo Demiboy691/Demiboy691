@@ -20,9 +20,9 @@ const menu = [
   { id: 'pepper-chicken', name: 'Pepper Chicken Plate', category: 'Mains', price: 16.99, image: 'https://images.unsplash.com/photo-1676471984382-a6dd86b507e9?auto=format&fit=crop&w=900&q=85', badge: 'House grill', description: 'Glazed pepper chicken over steamed rice with blistered bell peppers.', time: '15-20 min', prepMinutes: 18, spiceLabel: 'Medium heat', tags: ['spicy', 'signature'] },
   { id: 'catfish-pepper-soup', name: 'Catfish Pepper Soup', category: 'Nigerian', price: 18.99, image: 'https://img-global.cpcdn.com/recipes/374652ce8b7c1a13/680x781cq80/catfish-pepper-soup-recipe-main-photo.jpg', badge: 'Aromatic broth', description: 'Light, warming broth simmered with fresh catfish, uziza, and calabash nutmeg.', time: '20-25 min', prepMinutes: 22, spiceLabel: 'Hot', tags: ['spicy'] },
   { id: 'afang-fufu', name: 'Afang Soup & Fufu', category: 'Nigerian', price: 17.99, image: 'https://bestnigerianfoodinkigali.com/cdn/shop/products/Afangsoup_1024x.jpg?v=1628784514', badge: 'South-South', description: 'Rich leafy afang and waterleaf soup served with smooth, warm fufu.', time: '20-25 min', prepMinutes: 24, spiceLabel: 'Mild heat', tags: [] },
-  { id: 'banga-soup', name: 'Banga Soup & Starch', category: 'Nigerian', price: 16.99, image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85', badge: 'Delta classic', description: 'Fragrant palm-fruit soup scented with banga spice and served with soft starch.', time: '20-25 min', prepMinutes: 23, spiceLabel: 'Mild heat', tags: [] },
-  { id: 'tuwo-kuka', name: 'Tuwo Shinkafa & Miyan Kuka', category: 'Nigerian', price: 16.99, image: 'https://img-global.cpcdn.com/recipes/049779667d1d3d73/680x781cq80/egusi-soup-recipe-main-photo.jpg', badge: 'Northern staple', description: 'Soft mashed rice swallow served with savory baobab-leaf soup.', time: '20-25 min', prepMinutes: 22, spiceLabel: 'Mild heat', tags: [] },
-  { id: 'yam-porridge', name: 'Yam Porridge (Asaro)', category: 'Nigerian', price: 13.99, image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85', badge: 'Comfort bowl', description: 'Tender yam simmered in a rich tomato, tatashe, and palm-oil sauce.', time: '20-25 min', prepMinutes: 20, spiceLabel: 'Mild heat', tags: ['veg'] },
+  { id: 'banga-soup', name: 'Banga Soup & Starch', category: 'Nigerian', price: 16.99, image: '/images/banga-soup.jpg', badge: 'Delta classic', description: 'Fragrant palm-fruit soup scented with banga spice and served with soft starch.', time: '20-25 min', prepMinutes: 23, spiceLabel: 'Mild heat', tags: [] },
+  { id: 'tuwo-kuka', name: 'Tuwo Shinkafa & Miyan Kuka', category: 'Nigerian', price: 16.99, image: '/images/tuwo-kuka.jpg', badge: 'Northern staple', description: 'Soft mashed rice swallow served with savory baobab-leaf soup.', time: '20-25 min', prepMinutes: 22, spiceLabel: 'Mild heat', tags: [] },
+  { id: 'yam-porridge', name: 'Yam Porridge (Asaro)', category: 'Nigerian', price: 13.99, image: '/images/yam-porridge.jpg', badge: 'Comfort bowl', description: 'Tender yam simmered in a rich tomato, tatashe, and palm-oil sauce.', time: '20-25 min', prepMinutes: 20, spiceLabel: 'Mild heat', tags: ['veg'] },
   { id: 'beef-skillet', name: 'Beef & Veg Skillet', category: 'Mains', price: 18.99, image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=85', badge: 'Charred & hearty', description: 'Seared beef strips with roasted peppers, caramelized onions, and house spice.', time: '18-22 min', prepMinutes: 19, spiceLabel: 'Medium heat', tags: ['spicy'] },
   { id: 'plantain-bowl', name: 'Sweet Plantain Bowl', category: 'Bowls', price: 14.50, image: 'https://images.unsplash.com/photo-1649255653482-98835d2a5f42?auto=format&fit=crop&w=900&q=85', badge: 'Kitchen bowl', description: 'Caramelized plantain, stewed honey beans, greens, and herb dressing.', time: '12-18 min', prepMinutes: 14, spiceLabel: 'Mild heat', tags: ['quick', 'veg'] },
   { id: 'garden-bowl', name: 'Garden Glow Bowl', category: 'Bowls', price: 12.50, image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=85', badge: 'Market greens', description: 'Crisp greens, roasted seasonal vegetables, ancient grains, and lemon vinaigrette.', time: '10-15 min', prepMinutes: 12, spiceLabel: 'No heat', tags: ['quick', 'veg'] },
@@ -30,7 +30,7 @@ const menu = [
   { id: 'kilishi', name: 'Kilishi', category: 'Nigerian', price: 7.50, image: 'https://cdn.shopify.com/s/files/1/0807/4903/5848/files/Spicy_Kilishi_Beef_Jerky_African_Style.jpg?v=1738278591', badge: 'Northern snack', description: 'Paper-thin spiced beef jerky coated in roasted groundnut and chili paste.', time: '5-8 min', prepMinutes: 6, spiceLabel: 'Bold spice', tags: ['spicy', 'quick'] },
   { id: 'market-salad', name: 'Market Fresh Salad', category: 'Sides', price: 8.99, image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=85', badge: 'Crisp side', description: 'Cucumber, ripe avocado, heirloom tomato, and fresh parsley vinaigrette.', time: '8-10 min', prepMinutes: 9, spiceLabel: 'No heat', tags: ['quick', 'veg'] },
   { id: 'crispy-plantain', name: 'Crispy Plantain (Dodo)', category: 'Sides', price: 5.50, image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85', badge: 'Golden side', description: 'Ripe sweet plantain slices fried golden with caramelized edges.', time: '8-10 min', prepMinutes: 8, spiceLabel: 'No heat', tags: ['quick', 'veg'] },
-  { id: 'puff-puff', name: 'Puff Puff', category: 'Nigerian', price: 6.50, image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85', badge: 'Warm pastry', description: 'Light, pillowy fried dough bites dusted with a hint of nutmeg.', time: '8-10 min', prepMinutes: 9, spiceLabel: 'Sweet', tags: ['quick', 'veg'] }
+  { id: 'puff-puff', name: 'Puff Puff', category: 'Nigerian', price: 6.50, image: '/images/puff-puff.jpg', badge: 'Warm pastry', description: 'Light, pillowy fried dough bites dusted with a hint of nutmeg.', time: '8-10 min', prepMinutes: 9, spiceLabel: 'Sweet', tags: ['quick', 'veg'] }
 ];
 
 const menuById = new Map(menu.map((item, index) => [item.id, { ...item, featuredRank: index }]));
@@ -114,6 +114,12 @@ const el = {
   timingLabel: document.querySelector('#timingLabel'),
   tipChoices: document.querySelector('#tipChoices'),
   tipPreview: document.querySelector('#tipPreview'),
+  paymentMethodChoices: document.querySelector('#paymentMethodChoices'),
+  cardFields: document.querySelector('#cardFields'),
+  fillTestCardBtn: document.querySelector('#fillTestCardBtn'),
+  cardNumber: document.querySelector('#cardNumber'),
+  cardExpiry: document.querySelector('#cardExpiry'),
+  cardCvc: document.querySelector('#cardCvc'),
   checkoutFinalTotal: document.querySelector('#checkoutFinalTotal'),
   receiptContent: document.querySelector('#receiptContent'),
   dishModal: document.querySelector('#dishModal'),
@@ -246,6 +252,10 @@ function buildCartKey(id, size, spice, addons, note) {
 function addLineToCart({ id, size = 'Regular', spice = 'Medium', addons = [], extraUnitPrice = 0, note = '', qty = 1 }) {
   const item = menuById.get(id);
   if (!item) return;
+  if (item.available === false) {
+    showToast(`${item.name} is currently sold out`);
+    return;
+  }
 
   const cleanNote = note.trim();
   const key = buildCartKey(id, size, spice, addons, cleanNote);
@@ -383,6 +393,7 @@ function renderMenu() {
     const safeName = escapeHtml(item.name);
     const inCartQty = qtyByDish.get(item.id) || 0;
     const isSaved = state.favorites.has(item.id);
+    const isSoldOut = item.available === false;
     const heatCount = getHeatCount(item.spiceLabel);
     const pipsHtml = heatCount > 0
       ? `<div class="heat-row" aria-label="${escapeHtml(item.spiceLabel)}">
@@ -394,8 +405,8 @@ function renderMenu() {
       : `<div class="heat-row"><span>${escapeHtml(item.spiceLabel || 'Mild')}</span></div>`;
 
     return `
-      <article class="food-card ${inCartQty ? 'in-cart' : ''}" data-card-id="${safeId}">
-        <div class="food-art" data-open-dish="${safeId}" role="button" tabindex="0" aria-label="Customize ${safeName}">
+      <article class="food-card ${inCartQty ? 'in-cart' : ''} ${isSoldOut ? 'is-sold-out' : ''}" data-card-id="${safeId}">
+        <div class="food-art" ${isSoldOut ? '' : `data-open-dish="${safeId}" role="button" tabindex="0" aria-label="Customize ${safeName}"`}>
           <img src="${escapeHtml(item.image)}" alt="${safeName}" loading="lazy">
           <span class="food-badge">${escapeHtml(item.badge)}</span>
           <button type="button" class="fav-btn ${isSaved ? 'is-saved' : ''}" data-fav-id="${safeId}" aria-label="${isSaved ? 'Remove' : 'Save'} ${safeName} ${isSaved ? 'from' : 'to'} favorites" aria-pressed="${isSaved}">
@@ -403,11 +414,11 @@ function renderMenu() {
               <path d="M12 21s-7-4.35-9.5-8.5C.5 9.1 2.4 5 6.3 5c2.1 0 3.7 1.1 4.7 2.6C12 6.1 13.6 5 15.7 5 19.6 5 21.5 9.1 19.5 12.5 17 16.65 12 21 12 21z"/>
             </svg>
           </button>
-          ${inCartQty ? `<span class="in-cart-badge">In order · ${inCartQty}</span>` : ''}
+          ${isSoldOut ? '<span class="sold-out-badge">Sold out</span>' : (inCartQty ? `<span class="in-cart-badge">In order · ${inCartQty}</span>` : '')}
         </div>
         <div class="food-info">
           <div class="food-title-row">
-            <button type="button" class="food-title-btn" data-open-dish="${safeId}">${safeName}</button>
+            <button type="button" class="food-title-btn" ${isSoldOut ? 'disabled' : `data-open-dish="${safeId}"`}>${safeName}</button>
             <span class="price">${money(item.price)}</span>
           </div>
           <p class="food-desc">${escapeHtml(item.description)}</p>
@@ -415,8 +426,8 @@ function renderMenu() {
           <div class="food-meta">
             <span class="food-meta-text">${escapeHtml(item.time)} · ${escapeHtml(item.category)}</span>
             <div class="card-actions">
-              <button type="button" class="customize-btn" data-open-dish="${safeId}">Options</button>
-              <button type="button" class="add-button" data-quick-add="${safeId}" aria-label="Quick add ${safeName}">+</button>
+              <button type="button" class="customize-btn" ${isSoldOut ? 'disabled' : `data-open-dish="${safeId}"`}>${isSoldOut ? 'Unavailable' : 'Options'}</button>
+              <button type="button" class="add-button" ${isSoldOut ? 'disabled' : `data-quick-add="${safeId}"`} aria-label="Quick add ${safeName}">+</button>
             </div>
           </div>
         </div>
@@ -1200,7 +1211,37 @@ el.clearCart.addEventListener('click', () => {
   showToast('Order cleared');
 });
 
-el.checkout.addEventListener('click', () => setDrawerStep('checkout'));
+function syncCardFieldsVisibility() {
+  const paymentInput = el.checkoutView.querySelector('input[name="paymentMethod"]:checked');
+  const isCard = paymentInput && paymentInput.value === 'Pay online';
+  el.cardFields.hidden = !isCard;
+  el.cardNumber.required = Boolean(isCard);
+  el.cardExpiry.required = Boolean(isCard);
+  el.cardCvc.required = Boolean(isCard);
+}
+
+el.paymentMethodChoices.addEventListener('change', syncCardFieldsVisibility);
+
+el.fillTestCardBtn.addEventListener('click', () => {
+  el.cardNumber.value = '4242 4242 4242 4242';
+  el.cardExpiry.value = '12/28';
+  el.cardCvc.value = '424';
+});
+
+el.cardNumber.addEventListener('input', () => {
+  const digits = el.cardNumber.value.replace(/\D/g, '').slice(0, 19);
+  el.cardNumber.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+});
+
+el.cardExpiry.addEventListener('input', () => {
+  const digits = el.cardExpiry.value.replace(/\D/g, '').slice(0, 4);
+  el.cardExpiry.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+});
+
+el.checkout.addEventListener('click', () => {
+  syncCardFieldsVisibility();
+  setDrawerStep('checkout');
+});
 el.backToCart.addEventListener('click', () => setDrawerStep('cart'));
 
 el.checkoutView.addEventListener('submit', async (event) => {
@@ -1211,6 +1252,7 @@ el.checkoutView.addEventListener('submit', async (event) => {
   const placeBtn = document.querySelector('#placeOrderBtn');
   const paymentInput = el.checkoutView.querySelector('input[name="paymentMethod"]:checked');
   const timingInput = el.checkoutView.querySelector('input[name="orderTiming"]:checked');
+  const paymentMethod = paymentInput ? paymentInput.value : 'Pay at handoff';
 
   const payload = {
     customerName: el.customerName.value.trim(),
@@ -1219,7 +1261,14 @@ el.checkoutView.addEventListener('submit', async (event) => {
     address: state.deliveryAddress.value.trim(),
     notes: el.deliveryNotes.value.trim(),
     timing: timingInput ? timingInput.value : 'ASAP (20–30 min)',
-    paymentMethod: paymentInput ? paymentInput.value : 'Pay at handoff',
+    paymentMethod,
+    paymentCard: paymentMethod === 'Pay online'
+      ? {
+          number: el.cardNumber.value,
+          expiry: el.cardExpiry.value,
+          cvc: el.cardCvc.value
+        }
+      : undefined,
     tipRate: state.tipRate,
     promoCode: state.promoCode,
     items: state.cart.map((line) => ({

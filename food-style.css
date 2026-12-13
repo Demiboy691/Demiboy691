@@ -856,7 +856,8 @@ select:focus-visible {
   border-color: var(--accent);
 }
 
-.in-cart-badge {
+.in-cart-badge,
+.sold-out-badge {
   position: absolute;
   left: 12px;
   bottom: 12px;
@@ -867,6 +868,25 @@ select:focus-visible {
   font-family: var(--font-mono);
   font-size: 0.69rem;
   font-weight: 600;
+}
+
+.sold-out-badge {
+  background: rgba(24, 25, 28, 0.88);
+  color: #f3e5df;
+}
+
+.food-card.is-sold-out .food-art {
+  cursor: default;
+}
+
+.food-card.is-sold-out .food-art img {
+  filter: grayscale(0.65) opacity(0.75);
+}
+
+.food-card.is-sold-out .add-button,
+.food-card.is-sold-out .customize-btn {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .food-info {
@@ -2256,6 +2276,39 @@ select:focus-visible {
   border-color: var(--palm);
   background: var(--palm);
   color: #fff;
+}
+
+.card-fields {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-fields[hidden] {
+  display: none;
+}
+
+.card-fields-label {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.test-card-btn {
+  padding: 3px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: var(--bg);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--palm);
+}
+
+.test-card-btn:hover {
+  border-color: var(--palm);
 }
 
 .checkout-footer {

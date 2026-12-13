@@ -15,15 +15,22 @@ const {
 
 const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, 'data');
-const DB_PATH = path.join(DATA_DIR, 'db.json');
-const DEFAULT_FILE = 'food mau.html';
+const IMAGES_DIR = path.join(ROOT, 'images');
+const DEFAULT_FILE = 'index.html';
 const BASE_PORT = Number(process.env.PORT) || 3000;
 const MAX_BODY_BYTES = 1024 * 1024;
 
-const PUBLIC_FILES = new Set([
-  'food mau.html',
-  'food-style.css',
-  'food-app.js'
+const PUBLIC_ROUTES = new Map([
+  ['/', 'index.html'],
+  ['/index.html', 'index.html'],
+  ['/food mau.html', 'index.html'],
+  ['/kitchen', 'kitchen.html'],
+  ['/kitchen.html', 'kitchen.html'],
+  ['/food-style.css', 'food-style.css'],
+  ['/food-app.js', 'food-app.js'],
+  ['/kitchen.css', 'kitchen.css'],
+  ['/kitchen.js', 'kitchen.js'],
+  ['/favicon.svg', 'favicon.svg']
 ]);
 
 const MIME_TYPES = {
@@ -41,26 +48,33 @@ const MIME_TYPES = {
 
 const menuById = new Map(MENU_ITEMS.map((item) => [item.id, item]));
 
+function getDbPath() {
+  return process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : path.join(DATA_DIR, 'db.json');
+}
+
 function readDb() {
+  const dbPath = getDbPath();
   try {
-    if (!fs.existsSync(DB_PATH)) {
-      return { orders: [] };
+    if (!fs.existsSync(dbPath)) {
+      return { orders: [], availability: {} };
     }
-    const raw = fs.readFileSync(DB_PATH, 'utf8');
+    const raw = fs.readFileSync(dbPath, 'utf8');
     const parsed = JSON.parse(raw);
     return {
-      orders: Array.isArray(parsed.orders) ? parsed.orders : []
+      orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+      availability: parsed.availability && typeof parsed.availability === 'object' ? parsed.availability : {}
     };
   } catch {
-    return { orders: [] };
+    return { orders: [], availability: {} };
   }
 }
 
 function writeDb(db) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  const tempPath = `${DB_PATH}.tmp`;
+  const dbPath = getDbPath();
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  const tempPath = `${dbPath}.tmp`;
   fs.writeFileSync(tempPath, JSON.stringify(db, null, 2), 'utf8');
-  fs.renameSync(tempPath, DB_PATH);
+  fs.renameSync(tempPath, dbPath);
 }
 
 function sendJson(res, statusCode, payload) {
@@ -103,6 +117,73 @@ function parseJsonBody(req) {
   });
 }
 
+function passesLuhn(digits) {
+  let sum = 0;
+  let shouldDouble = false;
+  for (let i = digits.length - 1; i >= 0; i -= 1) {
+    let digit = Number(digits[i]);
+    if (shouldDouble) {
+      digit *= 2;
+      if (digit > 9) digit -= 9;
+    }
+    sum += digit;
+    shouldDouble = !shouldDouble;
+  }
+  return sum % 10 === 0;
+}
+
+function validateCardDetails(card) {
+  if (!card || typeof card !== 'object') {
+    return { error: 'Please enter your card details.' };
+  }
+  const digits = String(card.number || '').replace(/\D/g, '');
+  if (digits.length < 13 || digits.length > 19 || !passesLuhn(digits)) {
+    return { error: 'Please enter a valid card number.' };
+  }
+
+  const expiry = String(card.expiry || '').trim();
+  const expMatch = expiry.match(/^(\d{2})\s*\/\s*(\d{2})$/);
+  if (!expMatch) {
+    return { error: 'Enter card expiry in MM/YY format.' };
+  }
+  const month = Number(expMatch[1]);
+  const year = 2000 + Number(expMatch[2]);
+  if (month < 1 || month > 12) {
+    return { error: 'Invalid expiry month.' };
+  }
+  const now = new Date();
+  const expDate = new Date(year, month, 0, 23, 59, 59);
+  if (expDate < now) {
+    return { error: 'This card has expired.' };
+  }
+
+  const cvc = String(card.cvc || '').replace(/\D/g, '');
+  if (cvc.length < 3 || cvc.length > 4) {
+    return { error: 'Enter a valid 3 or 4 digit CVC.' };
+  }
+
+  const brand = digits.startsWith('4')
+    ? 'Visa'
+    : /^5[1-5]/.test(digits)
+      ? 'Mastercard'
+      : digits.startsWith('34') || digits.startsWith('37')
+        ? 'Amex'
+        : 'Card';
+
+  return {
+    last4: digits.slice(-4),
+    brand
+  };
+}
+
+function getMenuWithAvailability(db) {
+  const availability = db.availability || {};
+  return MENU_ITEMS.map((item) => ({
+    ...item,
+    available: availability[item.id] !== false
+  }));
+}
+
 function enrichOrder(order) {
   const stageNames = order.mode === 'pickup'
     ? ['Confirmed', 'Cooking', 'Ready for pickup']
@@ -118,7 +199,7 @@ function enrichOrder(order) {
   }
 
   let stageIndex;
-  if (order.status === 'Ready') {
+  if (order.status === 'Ready' || order.status === 'Completed') {
     stageIndex = 2;
   } else if (order.status === 'Preparing') {
     stageIndex = 1;
@@ -131,7 +212,33 @@ function enrichOrder(order) {
     ...order,
     stageIndex,
     stageNames,
-    statusLabel: stageNames[stageIndex]
+    statusLabel: order.status === 'Completed' ? 'Completed' : stageNames[stageIndex]
+  };
+}
+
+function computeOrderStats(orders) {
+  let activeOrders = 0;
+  let preparingOrders = 0;
+  let readyOrders = 0;
+  let revenue = 0;
+
+  for (const ord of orders) {
+    if (ord.status !== 'Cancelled') {
+      revenue += Number(ord.total || 0);
+    }
+    if (ord.status !== 'Cancelled' && ord.status !== 'Completed') {
+      if (ord.stageIndex < 2) activeOrders += 1;
+      if (ord.stageIndex === 1) preparingOrders += 1;
+      if (ord.stageIndex === 2) readyOrders += 1;
+    }
+  }
+
+  return {
+    totalOrders: orders.length,
+    activeOrders,
+    preparingOrders,
+    readyOrders,
+    revenue: Number(revenue.toFixed(2))
   };
 }
 
@@ -143,7 +250,7 @@ function generateOrderId(existingIds) {
   return `CMD-${Date.now().toString().slice(-5)}`;
 }
 
-function validateAndPriceOrder(body) {
+function validateAndPriceOrder(body, db = { availability: {} }) {
   if (!body || typeof body !== 'object') {
     return { error: 'Invalid order payload.' };
   }
@@ -173,6 +280,21 @@ function validateAndPriceOrder(body) {
     return { error: 'Your order must include at least one item.' };
   }
 
+  let paymentStatus = 'Due at handoff';
+  let paymentRef = null;
+  let paymentLabel = paymentMethod;
+
+  if (paymentMethod === 'Pay online' || paymentMethod === 'Card (Demo)') {
+    const cardCheck = validateCardDetails(body.paymentCard);
+    if (cardCheck.error) {
+      return { error: cardCheck.error };
+    }
+    paymentStatus = 'Paid';
+    paymentRef = `PAY-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    paymentLabel = `${cardCheck.brand} •••• ${cardCheck.last4}`;
+  }
+
+  const availability = db.availability || {};
   const tipRate = ALLOWED_TIP_RATES.has(Number(body.tipRate)) ? Number(body.tipRate) : 0;
   const normalizedItems = [];
   let subtotal = 0;
@@ -184,6 +306,9 @@ function validateAndPriceOrder(body) {
     const menuItem = menuById.get(rawLine.id);
     if (!menuItem) {
       return { error: `Unknown menu item: ${String(rawLine.id || '')}` };
+    }
+    if (availability[menuItem.id] === false) {
+      return { error: `${menuItem.name} is currently sold out.` };
     }
 
     const qty = Number(rawLine.qty);
@@ -245,7 +370,9 @@ function validateAndPriceOrder(body) {
       address,
       notes,
       timing,
-      paymentMethod,
+      paymentMethod: paymentLabel,
+      paymentStatus,
+      paymentRef,
       promoCode: promo ? promoCodeInput : null,
       subtotal,
       discount,
@@ -258,13 +385,97 @@ function validateAndPriceOrder(body) {
   };
 }
 
+async function createStripeCheckoutSession(orderData, origin) {
+  const secretKey = process.env.STRIPE_SECRET_KEY;
+  if (!secretKey) return null;
+
+  const params = new URLSearchParams();
+  params.set('mode', 'payment');
+  params.set('success_url', `${origin}/?checkout=success`);
+  params.set('cancel_url', `${origin}/?checkout=cancelled`);
+
+  orderData.items.forEach((item, index) => {
+    params.set(`line_items[${index}][price_data][currency]`, 'usd');
+    params.set(`line_items[${index}][price_data][product_data][name]`, `${item.name} (${item.size}, ${item.spice})`);
+    params.set(`line_items[${index}][price_data][unit_amount]`, String(Math.round(item.unitPrice * 100)));
+    params.set(`line_items[${index}][quantity]`, String(item.qty));
+  });
+
+  if (orderData.deliveryFee > 0) {
+    const idx = orderData.items.length;
+    params.set(`line_items[${idx}][price_data][currency]`, 'usd');
+    params.set(`line_items[${idx}][price_data][product_data][name]`, 'Local Delivery');
+    params.set(`line_items[${idx}][price_data][unit_amount]`, String(Math.round(orderData.deliveryFee * 100)));
+    params.set(`line_items[${idx}][quantity]`, '1');
+  }
+
+  const response = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${secretKey}`,
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: params.toString()
+  });
+
+  const session = await response.json();
+  if (!response.ok) {
+    throw new Error(session.error?.message || 'Stripe session failed');
+  }
+  return { id: session.id, url: session.url };
+}
+
+function isKitchenAuthorized(req) {
+  const configuredPin = process.env.KITCHEN_PIN;
+  if (!configuredPin) return true;
+  const provided = String(req.headers['x-kitchen-pin'] || '');
+  const a = Buffer.from(configuredPin, 'utf8');
+  const b = Buffer.from(provided, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function requireKitchenAuth(req, res) {
+  if (isKitchenAuthorized(req)) return true;
+  sendJson(res, 401, { error: 'Kitchen PIN required' });
+  return false;
+}
+
 async function handleApi(req, res, url) {
   const { pathname, searchParams } = url;
+
+  if (req.method === 'GET' && pathname === '/api/kitchen/auth') {
+    sendJson(res, 200, {
+      required: Boolean(process.env.KITCHEN_PIN),
+      authenticated: isKitchenAuthorized(req)
+    });
+    return true;
+  }
+
+  if (req.method === 'POST' && pathname === '/api/kitchen/auth') {
+    const configuredPin = process.env.KITCHEN_PIN;
+    if (!configuredPin) {
+      sendJson(res, 200, { required: false, authenticated: true });
+      return true;
+    }
+    const body = await parseJsonBody(req);
+    const provided = String(body.pin || '');
+    const a = Buffer.from(configuredPin, 'utf8');
+    const b = Buffer.from(provided, 'utf8');
+    const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
+    if (!ok) {
+      sendJson(res, 401, { authenticated: false, error: 'Incorrect kitchen PIN' });
+      return true;
+    }
+    sendJson(res, 200, { required: true, authenticated: true });
+    return true;
+  }
 
   if (req.method === 'GET' && pathname === '/api/health') {
     sendJson(res, 200, {
       ok: true,
       service: 'cmd-food-api',
+      stripeConfigured: Boolean(process.env.STRIPE_SECRET_KEY),
       uptime: Math.round(process.uptime()),
       timestamp: new Date().toISOString()
     });
@@ -272,11 +483,12 @@ async function handleApi(req, res, url) {
   }
 
   if (req.method === 'GET' && pathname === '/api/menu') {
+    const db = readDb();
     const category = searchParams.get('category');
     const q = (searchParams.get('q') || '').trim().toLowerCase();
     const tag = searchParams.get('tag');
 
-    let items = MENU_ITEMS;
+    let items = getMenuWithAvailability(db);
     if (category && category !== 'All') {
       items = items.filter((item) => item.category === category);
     }
@@ -294,8 +506,31 @@ async function handleApi(req, res, url) {
       promos: Object.entries(PROMO_CODES).map(([code, details]) => ({ code, ...details })),
       config: {
         freeDeliveryThreshold: FREE_DELIVERY_THRESHOLD,
-        deliveryFee: DELIVERY_FEE
+        deliveryFee: DELIVERY_FEE,
+        stripeConfigured: Boolean(process.env.STRIPE_SECRET_KEY)
       }
+    });
+    return true;
+  }
+
+  const menuPatchMatch = pathname.match(/^\/api\/menu\/([a-z0-9-]+)$/);
+  if (menuPatchMatch && req.method === 'PATCH') {
+    if (!requireKitchenAuth(req, res)) return true;
+    const dishId = menuPatchMatch[1];
+    if (!menuById.has(dishId)) {
+      sendJson(res, 404, { error: 'Menu item not found' });
+      return true;
+    }
+    const body = await parseJsonBody(req);
+    if (typeof body.available !== 'boolean') {
+      sendJson(res, 400, { error: 'Expected boolean "available" field.' });
+      return true;
+    }
+    const db = readDb();
+    db.availability[dishId] = body.available;
+    writeDb(db);
+    sendJson(res, 200, {
+      item: { ...menuById.get(dishId), available: body.available }
     });
     return true;
   }
@@ -311,10 +546,28 @@ async function handleApi(req, res, url) {
     return true;
   }
 
+  if (req.method === 'POST' && pathname === '/api/payments/stripe-session') {
+    if (!process.env.STRIPE_SECRET_KEY) {
+      sendJson(res, 501, { error: 'STRIPE_SECRET_KEY is not configured on the server.' });
+      return true;
+    }
+    const body = await parseJsonBody(req);
+    const db = readDb();
+    const result = validateAndPriceOrder({ ...body, paymentMethod: 'Pay at handoff' }, db);
+    if (result.error) {
+      sendJson(res, 400, { error: result.error });
+      return true;
+    }
+    const session = await createStripeCheckoutSession(result.data, url.origin);
+    sendJson(res, 200, { session });
+    return true;
+  }
+
   if (req.method === 'GET' && pathname === '/api/orders') {
     const db = readDb();
     const idsParam = searchParams.get('ids');
-    let orders = db.orders;
+    if (!idsParam && !requireKitchenAuth(req, res)) return true;
+    let orders = db.orders.map(enrichOrder);
 
     if (idsParam) {
       const requested = new Set(idsParam.split(',').map((s) => s.trim()).filter(Boolean));
@@ -322,20 +575,21 @@ async function handleApi(req, res, url) {
     }
 
     sendJson(res, 200, {
-      orders: orders.slice(0, 20).map(enrichOrder)
+      orders: orders.slice(0, 50),
+      stats: computeOrderStats(orders)
     });
     return true;
   }
 
   if (req.method === 'POST' && pathname === '/api/orders') {
     const body = await parseJsonBody(req);
-    const result = validateAndPriceOrder(body);
+    const db = readDb();
+    const result = validateAndPriceOrder(body, db);
     if (result.error) {
       sendJson(res, 400, { error: result.error });
       return true;
     }
 
-    const db = readDb();
     const existingIds = new Set(db.orders.map((ord) => ord.id));
     const order = {
       id: generateOrderId(existingIds),
@@ -345,7 +599,7 @@ async function handleApi(req, res, url) {
     };
 
     db.orders.unshift(order);
-    db.orders = db.orders.slice(0, 100);
+    db.orders = db.orders.slice(0, 150);
     writeDb(db);
 
     sendJson(res, 201, { order: enrichOrder(order) });
@@ -369,9 +623,12 @@ async function handleApi(req, res, url) {
 
     if (req.method === 'PATCH') {
       const body = await parseJsonBody(req);
-      const allowedStatuses = new Set(['Confirmed', 'Preparing', 'Ready', 'Cancelled']);
+      const allowedStatuses = new Set(['Confirmed', 'Preparing', 'Ready', 'Completed', 'Cancelled']);
       if (!allowedStatuses.has(body.status)) {
-        sendJson(res, 400, { error: 'Invalid status. Allowed: Confirmed, Preparing, Ready, Cancelled.' });
+        sendJson(res, 400, { error: 'Invalid status. Allowed: Confirmed, Preparing, Ready, Completed, Cancelled.' });
+        return true;
+      }
+      if (body.status !== 'Cancelled' && !requireKitchenAuth(req, res)) {
         return true;
       }
       db.orders[index] = {
@@ -401,17 +658,35 @@ function resolvePublicFile(pathname) {
     return null;
   }
 
-  const relative = decoded === '/' ? DEFAULT_FILE : decoded.replace(/^\/+/, '');
-  if (!PUBLIC_FILES.has(relative)) {
-    return null;
+  if (PUBLIC_ROUTES.has(decoded)) {
+    return path.join(ROOT, PUBLIC_ROUTES.get(decoded));
   }
-  return path.join(ROOT, relative);
+
+  if (decoded.startsWith('/images/')) {
+    const fileName = decoded.slice('/images/'.length);
+    if (!fileName || fileName.includes('/') || fileName.includes('\\') || fileName.includes('..')) {
+      return null;
+    }
+    const ext = path.extname(fileName).toLowerCase();
+    if (!['.png', '.jpg', '.jpeg', '.webp', '.svg'].includes(ext)) {
+      return null;
+    }
+    return path.join(IMAGES_DIR, fileName);
+  }
+
+  return null;
 }
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
 
   if (url.pathname === '/favicon.ico') {
+    const svgPath = path.join(ROOT, 'favicon.svg');
+    if (fs.existsSync(svgPath)) {
+      res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' });
+      fs.createReadStream(svgPath).pipe(res);
+      return;
+    }
     res.writeHead(204);
     res.end();
     return;
@@ -449,7 +724,7 @@ const server = http.createServer(async (req, res) => {
     const ext = path.extname(filePath).toLowerCase();
     res.writeHead(200, {
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-      'Cache-Control': 'no-cache'
+      'Cache-Control': ext === '.png' || ext === '.jpg' ? 'public, max-age=86400' : 'no-cache'
     });
     if (req.method === 'HEAD') {
       res.end();
@@ -478,4 +753,10 @@ if (require.main === module) {
   listenWithFallback(BASE_PORT);
 }
 
-module.exports = { server, validateAndPriceOrder, enrichOrder };
+module.exports = {
+  server,
+  validateAndPriceOrder,
+  validateCardDetails,
+  enrichOrder,
+  computeOrderStats
+};
