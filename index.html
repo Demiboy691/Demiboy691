@@ -17,7 +17,7 @@
       <div class="wrap announcement-inner">
         <span><strong>Open daily</strong> · 11:00 AM – 10:00 PM</span>
         <span class="dot" aria-hidden="true">·</span>
-        <span>Free delivery over <strong>$35</strong> · Use code <strong>WELCOME10</strong> for 10% off</span>
+        <span>Free delivery over <strong>₦35,000</strong> · Use code <strong>WELCOME10</strong> for 10% off</span>
       </div>
     </div>
 
@@ -35,6 +35,7 @@
           <a href="#menu">Menu</a>
           <a href="#story">Kitchen</a>
           <a href="#visit">Hours &amp; Pickup</a>
+          <a href="/order">Order Page</a>
         </div>
 
         <div class="nav-actions">
@@ -112,7 +113,7 @@
                   <span class="caption-label">Chef's Board · No. 07</span>
                   <strong>Party-Style Nigerian Jollof &amp; Dodo</strong>
                 </div>
-                <span class="caption-price">$14.99</span>
+                <span class="caption-price">₦12,500</span>
               </figcaption>
             </figure>
 
@@ -121,7 +122,7 @@
               <div class="aside-copy">
                 <span class="aside-tag">Open-flame pairing</span>
                 <strong>Beef Suya &amp; Yaji</strong>
-                <p>Char-grilled skewers with red onions · $15.99</p>
+                <p>Char-grilled skewers with red onions · ₦14,000</p>
               </div>
               <span class="aside-arrow" aria-hidden="true">→</span>
             </button>
@@ -264,7 +265,7 @@
           <div class="visit-card">
             <span class="section-kicker">Fulfillment</span>
             <h3>Pickup &amp; Local Delivery</h3>
-            <p>Counter pickup is ready in 15–25 minutes with zero fees. Local delivery is $3.50, or free on orders over $35.</p>
+            <p>Counter pickup is ready in 15–25 minutes with zero fees. Local delivery is ₦2,500, or free on orders over ₦35,000.</p>
             <button type="button" class="inline-link" id="visitOrderBtn">Review current order →</button>
           </div>
 
@@ -291,7 +292,7 @@
           <a href="#menu">Menu</a>
           <a href="#story">Our Kitchen</a>
           <a href="#visit">Hours</a>
-          <a href="/kitchen">Kitchen Board</a>
+          <a href="/admin">Admin Orders</a>
         </div>
         <p class="footer-copy">© <span id="year"></span> CMD Food</p>
       </div>
@@ -327,9 +328,9 @@
                   <small>Included</small>
                 </label>
                 <label class="choice-chip">
-                  <input type="radio" name="size" value="Large" data-extra="4">
+                  <input type="radio" name="size" value="Large" data-extra="3500">
                   <span>Large Plate</span>
-                  <small>+$4.00</small>
+                  <small>+₦3,500</small>
                 </label>
               </div>
             </fieldset>
@@ -357,24 +358,24 @@
               <div class="addon-list" id="addonChoices">
                 <label class="addon-row">
                   <span>
-                    <input type="checkbox" name="addon" value="Fried Plantain" data-price="3.00">
+                    <input type="checkbox" name="addon" value="Fried Plantain" data-price="2000">
                     <span>Side of Sweet Plantain</span>
                   </span>
-                  <small>+$3.00</small>
+                  <small>+₦2,000</small>
                 </label>
                 <label class="addon-row">
                   <span>
-                    <input type="checkbox" name="addon" value="Extra Protein" data-price="4.50">
+                    <input type="checkbox" name="addon" value="Extra Protein" data-price="4000">
                     <span>Extra Grilled Protein</span>
                   </span>
-                  <small>+$4.50</small>
+                  <small>+₦4,000</small>
                 </label>
                 <label class="addon-row">
                   <span>
-                    <input type="checkbox" name="addon" value="Chilled Zobo" data-price="3.50">
+                    <input type="checkbox" name="addon" value="Chilled Zobo" data-price="1500">
                     <span>Chilled Spiced Zobo Drink</span>
                   </span>
-                  <small>+$3.50</small>
+                  <small>+₦1,500</small>
                 </label>
               </div>
             </fieldset>
@@ -391,7 +392,7 @@
                 <button type="button" id="modalQtyInc" aria-label="Increase quantity">+</button>
               </div>
               <button type="submit" class="btn-primary modal-submit" id="modalSubmitBtn">
-                Add to order · $0.00
+                Add to order · ₦0
               </button>
             </div>
           </form>
@@ -433,7 +434,7 @@
 
           <div class="delivery-meter" id="deliveryMeter">
             <div class="meter-row">
-              <span class="meter-text" id="orderNote">Free delivery on orders over $35.00.</span>
+              <span class="meter-text" id="orderNote">Free delivery on orders over ₦35,000.</span>
             </div>
             <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
           </div>
@@ -461,24 +462,27 @@
           <div class="total-breakdown">
             <div class="total-row">
               <span>Subtotal</span>
-              <strong id="subtotal">$0.00</strong>
+              <strong id="subtotal">₦0</strong>
             </div>
             <div class="total-row" id="discountRow" hidden>
               <span>Discount <small id="discountLabel"></small></span>
-              <strong class="discount-val" id="discountAmount">-$0.00</strong>
+              <strong class="discount-val" id="discountAmount">-₦0</strong>
             </div>
             <div class="total-row">
               <span id="deliveryLabel">Delivery</span>
-              <strong id="deliveryFee">$0.00</strong>
+              <strong id="deliveryFee">₦0</strong>
             </div>
           </div>
           <div class="total-row grand">
             <span>Total</span>
-            <strong id="total">$0.00</strong>
+            <strong id="total">₦0</strong>
           </div>
           <div class="cart-actions">
             <button type="button" class="btn-primary checkout-btn" id="checkout" disabled>Proceed to checkout</button>
-            <button type="button" class="clear-cart-btn" id="clearCart" hidden>Clear order</button>
+            <div class="cart-secondary-actions">
+              <a class="full-order-link" href="/order">Open full order page →</a>
+              <button type="button" class="clear-cart-btn" id="clearCart" hidden>Clear order</button>
+            </div>
           </div>
         </div>
       </div>
@@ -544,7 +548,7 @@
           <div class="form-section">
             <div class="section-title-row">
               <h3 class="form-section-title">Kitchen &amp; Courier Tip</h3>
-              <span class="tip-preview" id="tipPreview">$0.00</span>
+              <span class="tip-preview" id="tipPreview">₦0</span>
             </div>
             <div class="tip-grid" id="tipChoices" role="group" aria-label="Select tip percentage">
               <button type="button" class="tip-btn active" data-tip="0" aria-pressed="true">No tip</button>
@@ -595,7 +599,7 @@
         <div class="checkout-footer">
           <div class="checkout-mini-total">
             <span>Total due (incl. tip)</span>
-            <strong id="checkoutFinalTotal">$0.00</strong>
+            <strong id="checkoutFinalTotal">₦0</strong>
           </div>
           <button type="submit" class="btn-primary checkout-btn" id="placeOrderBtn">Place order</button>
         </div>
@@ -612,7 +616,7 @@
     <div class="mobile-order-bar" id="mobileOrderBar" hidden>
       <button type="button" class="mobile-order-btn" id="mobileOrderBtn">
         <span>View order (<strong id="mobileOrderCount">0</strong>)</span>
-        <strong id="mobileOrderTotal">$0.00</strong>
+        <strong id="mobileOrderTotal">₦0</strong>
       </button>
     </div>
 

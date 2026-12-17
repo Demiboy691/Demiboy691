@@ -9,7 +9,8 @@ npm run dev
 ```
 
 - **Customer Storefront:** `http://localhost:3000/`
-- **Kitchen Board & Menu Control:** `http://localhost:3000/kitchen`
+- **Dedicated Order & Checkout Page:** `http://localhost:3000/order`
+- **Admin Orders & Kitchen Console:** `http://localhost:3000/admin` (or `/kitchen`)
 
 ## Automated Tests
 

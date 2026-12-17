@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11221b">
+    <title>CMD Food — Order &amp; Checkout</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/order.css">
+  </head>
+  <body>
+    <header class="o-header">
+      <div class="o-wrap o-header-inner">
+        <a class="o-brand" href="/">
+          <span class="o-mark" aria-hidden="true">CMD</span>
+          <div>
+            <strong>CMD Food</strong>
+            <small>Order &amp; Checkout</small>
+          </div>
+        </a>
+
+        <div class="o-header-tabs" role="tablist" aria-label="Order page view">
+          <button type="button" class="o-nav-tab active" data-page-tab="checkout" role="tab" aria-selected="true">
+            Bag &amp; Checkout <span class="o-pill-count" id="headerBagCount">0</span>
+          </button>
+          <button type="button" class="o-nav-tab" data-page-tab="tracker" role="tab" aria-selected="false">
+            Order Tracker <span class="o-pill-count" id="headerOrdersCount">0</span>
+          </button>
+        </div>
+
+        <div class="o-header-links">
+          <a class="o-back-link" href="/#menu">← Back to Menu</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="o-wrap o-main">
+      <!-- Checkout Workspace -->
+      <div id="checkoutWorkspace">
+        <div class="o-page-head">
+          <div>
+            <span class="o-kicker">Checkout</span>
+            <h1>Review your order</h1>
+          </div>
+          <ol class="o-steps" aria-label="Checkout progress">
+            <li class="active"><span>1</span> Bag</li>
+            <li class="active"><span>2</span> Details &amp; Pay</li>
+            <li><span>3</span> Kitchen Tracker</li>
+          </ol>
+        </div>
+
+        <div class="o-grid">
+          <!-- Left Column -->
+          <div class="o-left-col">
+            <!-- Fulfillment Card -->
+            <section class="o-card" aria-labelledby="fulfillmentHeading">
+              <div class="o-card-head">
+                <h2 id="fulfillmentHeading">1. Fulfillment Method</h2>
+                <span class="o-card-sub" id="fulfillmentHint">Free delivery on orders over ₦35,000</span>
+              </div>
+
+              <div class="o-fulfillment-grid" role="group" aria-label="Select delivery or pickup">
+                <button type="button" class="o-fulfill-card active" data-mode="delivery" aria-pressed="true">
+                  <div class="o-fulfill-top">
+                    <strong>Local Delivery</strong>
+                    <span>₦2,500</span>
+                  </div>
+                  <small>Delivered hot in 25–35 mins · Free over ₦35,000</small>
+                </button>
+                <button type="button" class="o-fulfill-card" data-mode="pickup" aria-pressed="false">
+                  <div class="o-fulfill-top">
+                    <strong>Counter Pickup</strong>
+                    <span class="free">Free</span>
+                  </div>
+                  <small>Ready at the kitchen pass in 15–25 mins</small>
+                </button>
+              </div>
+
+              <div class="o-meter" id="deliveryMeter">
+                <div class="o-meter-text" id="orderNote">Free delivery on orders over ₦35,000.</div>
+                <div class="o-meter-track"><div class="o-meter-fill" id="meterFill"></div></div>
+              </div>
+            </section>
+
+            <!-- Bag Items Card -->
+            <section class="o-card" aria-labelledby="itemsHeading">
+              <div class="o-card-head">
+                <h2 id="itemsHeading">2. Your Dishes <span class="o-muted-count" id="bagTitleCount"></span></h2>
+                <button type="button" class="o-text-btn" id="clearBagBtn" hidden>Clear bag</button>
+              </div>
+
+              <div class="o-items-list" id="orderItems"></div>
+
+              <div class="o-upsells" id="upsellStrip" hidden>
+                <div class="o-upsell-head">
+                  <span>Complete your meal</span>
+                  <small>One-click add</small>
+                </div>
+                <div class="o-upsell-grid" id="upsellList"></div>
+              </div>
+            </section>
+
+            <!-- Details & Payment Form -->
+            <form class="o-form-stack" id="orderCheckoutForm" novalidate>
+              <section class="o-card" aria-labelledby="contactHeading">
+                <div class="o-card-head">
+                  <h2 id="contactHeading">3. Contact &amp; Timing</h2>
+                </div>
+
+                <div class="o-row-2">
+                  <label class="o-field">
+                    <span>Full name</span>
+                    <input type="text" id="customerName" required placeholder="Adaeze Okafor" autocomplete="name">
+                  </label>
+                  <label class="o-field">
+                    <span>Phone number</span>
+                    <input type="tel" id="customerPhone" required placeholder="0803 123 4567" autocomplete="tel">
+                  </label>
+                </div>
+
+                <div id="deliveryFields" class="o-sub-stack">
+                  <label class="o-field">
+                    <span>Delivery street address</span>
+                    <input type="text" id="deliveryAddress" placeholder="24 Admiralty Way, Lekki Phase 1" autocomplete="street-address">
+                  </label>
+                  <label class="o-field">
+                    <span>Rider instructions <small>(optional)</small></span>
+                    <input type="text" id="deliveryNotes" placeholder="Call on arrival at the gate">
+                  </label>
+                </div>
+
+                <div class="o-sub-group">
+                  <span class="o-label" id="timingLabel">Delivery window</span>
+                  <div class="o-choice-grid o-choice-3">
+                    <label class="o-choice">
+                      <input type="radio" name="orderTiming" value="ASAP (20–30 min)" checked>
+                      <span>ASAP</span>
+                      <small>20–30m</small>
+                    </label>
+                    <label class="o-choice">
+                      <input type="radio" name="orderTiming" value="In 45 minutes">
+                      <span>In 45 min</span>
+                      <small>Scheduled</small>
+                    </label>
+                    <label class="o-choice">
+                      <input type="radio" name="orderTiming" value="In 1 hour">
+                      <span>In 1 hour</span>
+                      <small>Scheduled</small>
+                    </label>
+                  </div>
+                </div>
+              </section>
+
+              <section class="o-card" aria-labelledby="paymentHeading">
+                <div class="o-card-head">
+                  <h2 id="paymentHeading">4. Payment Method</h2>
+                </div>
+
+                <div class="o-choice-grid" id="paymentMethodChoices">
+                  <label class="o-choice">
+                    <input type="radio" name="paymentMethod" value="Pay at handoff" checked>
+                    <span>Pay at handoff</span>
+                    <small>Transfer / POS / Cash</small>
+                  </label>
+                  <label class="o-choice">
+                    <input type="radio" name="paymentMethod" value="Pay online">
+                    <span>Pay by card</span>
+                    <small>Instant</small>
+                  </label>
+                </div>
+
+                <div class="o-card-fields" id="cardFields" hidden>
+                  <div class="o-card-fields-head">
+                    <span>Card details (Luhn-validated)</span>
+                    <button type="button" class="o-mini-btn" id="fillTestCardBtn">Use test card</button>
+                  </div>
+                  <label class="o-field">
+                    <span>Card number</span>
+                    <input type="text" id="cardNumber" inputmode="numeric" maxlength="23" placeholder="4242 4242 4242 4242" autocomplete="cc-number">
+                  </label>
+                  <div class="o-row-2">
+                    <label class="o-field">
+                      <span>Expiry (MM/YY)</span>
+                      <input type="text" id="cardExpiry" inputmode="numeric" maxlength="5" placeholder="12/28" autocomplete="cc-exp">
+                    </label>
+                    <label class="o-field">
+                      <span>CVC</span>
+                      <input type="text" id="cardCvc" inputmode="numeric" maxlength="4" placeholder="424" autocomplete="cc-csc">
+                    </label>
+                  </div>
+                </div>
+              </section>
+            </form>
+          </div>
+
+          <!-- Right Column: Sticky Summary -->
+          <aside class="o-summary-col" aria-label="Order summary">
+            <div class="o-summary-card">
+              <h2>Order Summary</h2>
+              <ul class="o-recap-list" id="summaryRecapList"></ul>
+
+              <div class="o-promo-box">
+                <div class="o-promo-row">
+                  <input type="text" id="promoInput" placeholder="Promo code (WELCOME10)" aria-label="Promo code">
+                  <button type="button" id="applyPromoBtn">Apply</button>
+                </div>
+                <div class="o-promo-status" id="promoStatus" aria-live="polite"></div>
+              </div>
+
+              <div class="o-tip-box">
+                <div class="o-tip-head">
+                  <span>Kitchen &amp; Rider Tip</span>
+                  <strong id="tipPreview">₦0</strong>
+                </div>
+                <div class="o-tip-grid" id="tipChoices" role="group" aria-label="Tip percentage">
+                  <button type="button" class="o-tip-btn active" data-tip="0" aria-pressed="true">No tip</button>
+                  <button type="button" class="o-tip-btn" data-tip="0.1" aria-pressed="false">10%</button>
+                  <button type="button" class="o-tip-btn" data-tip="0.15" aria-pressed="false">15%</button>
+                  <button type="button" class="o-tip-btn" data-tip="0.2" aria-pressed="false">20%</button>
+                </div>
+              </div>
+
+              <div class="o-totals">
+                <div class="o-total-row">
+                  <span>Subtotal</span>
+                  <strong id="subtotal">₦0</strong>
+                </div>
+                <div class="o-total-row discount" id="discountRow" hidden>
+                  <span>Discount <small id="discountLabel"></small></span>
+                  <strong id="discountAmount">-₦0</strong>
+                </div>
+                <div class="o-total-row">
+                  <span id="deliveryLabel">Delivery</span>
+                  <strong id="deliveryFee">₦0</strong>
+                </div>
+                <div class="o-total-row" id="tipRow" hidden>
+                  <span>Tip</span>
+                  <strong id="tipFee">₦0</strong>
+                </div>
+                <div class="o-total-row grand">
+                  <span>Total</span>
+                  <strong id="grandTotal">₦0</strong>
+                </div>
+              </div>
+
+              <button type="submit" form="orderCheckoutForm" class="o-place-btn" id="placeOrderBtn" disabled>
+                Place Order · ₦0
+              </button>
+              <a class="o-continue-link" href="/#menu">+ Add more dishes from menu</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Tracker Workspace -->
+      <section id="trackerWorkspace" hidden>
+        <div class="o-page-head">
+          <div>
+            <span class="o-kicker">Live Kitchen Status</span>
+            <h1>Your Orders</h1>
+          </div>
+          <button type="button" class="o-mini-btn" id="backToCheckoutBtn">← Back to Bag &amp; Checkout</button>
+        </div>
+
+        <div id="trackerContent" class="o-tracker-stack"></div>
+      </section>
+    </main>
+
+    <!-- Edit Dish Modal -->
+    <div class="o-modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" hidden>
+      <div class="o-modal-card">
+        <div class="o-modal-head">
+          <div>
+            <span class="o-kicker">Customize Item</span>
+            <h2 id="editModalTitle">Edit Dish</h2>
+          </div>
+          <button type="button" class="o-modal-close" id="closeEditModal" aria-label="Close modal">×</button>
+        </div>
+        <form id="editItemForm" class="o-modal-body">
+          <fieldset class="o-fieldset">
+            <legend>Portion Size</legend>
+            <div class="o-choice-grid">
+              <label class="o-choice">
+                <input type="radio" name="size" value="Regular" data-extra="0" checked>
+                <span>Regular</span>
+                <small>Included</small>
+              </label>
+              <label class="o-choice">
+                <input type="radio" name="size" value="Large" data-extra="3500">
+                <span>Large Plate</span>
+                <small>+₦3,500</small>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="o-fieldset">
+            <legend>Spice Level</legend>
+            <div class="o-choice-grid o-choice-3">
+              <label class="o-choice"><input type="radio" name="spice" value="Mild"><span>Mild</span></label>
+              <label class="o-choice"><input type="radio" name="spice" value="Medium" checked><span>Medium</span></label>
+              <label class="o-choice"><input type="radio" name="spice" value="Extra Hot"><span>Extra Hot</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="o-fieldset">
+            <legend>Extras</legend>
+            <div class="o-addon-stack">
+              <label class="o-addon">
+                <span><input type="checkbox" name="addon" value="Fried Plantain" data-price="2000"> Side of Sweet Plantain</span>
+                <small>+₦2,000</small>
+              </label>
+              <label class="o-addon">
+                <span><input type="checkbox" name="addon" value="Extra Protein" data-price="4000"> Extra Grilled Protein</span>
+                <small>+₦4,000</small>
+              </label>
+              <label class="o-addon">
+                <span><input type="checkbox" name="addon" value="Chilled Zobo" data-price="1500"> Chilled Spiced Zobo</span>
+                <small>+₦1,500</small>
+              </label>
+            </div>
+          </fieldset>
+
+          <label class="o-field">
+            <span>Kitchen note</span>
+            <input type="text" id="editDishNote" maxlength="100" placeholder="e.g., Sauce on the side">
+          </label>
+
+          <div class="o-modal-foot">
+            <div class="o-qty">
+              <button type="button" id="editQtyDec" aria-label="Decrease quantity">−</button>
+              <span id="editQtyVal">1</span>
+              <button type="button" id="editQtyInc" aria-label="Increase quantity">+</button>
+            </div>
+            <button type="submit" class="o-place-btn" id="saveEditBtn">Save changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="o-toast" id="oToast" role="status" aria-live="polite"></div>
+    <script src="/order.js" defer></script>
+  </body>
+</html>

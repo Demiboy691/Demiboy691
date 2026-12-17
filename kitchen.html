@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#11221b">
-    <title>CMD Food — Kitchen Board &amp; Menu Control</title>
+    <title>CMD Food — Admin Orders &amp; Kitchen Console</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,16 +17,21 @@
         <div class="k-brand">
           <span class="k-mark" aria-hidden="true">CMD</span>
           <div>
-            <h1>Kitchen Display &amp; Menu Control</h1>
-            <p class="k-sub" id="syncStatus">Connecting to kitchen API...</p>
+            <h1>Admin Orders &amp; Kitchen Console</h1>
+            <p class="k-sub" id="syncStatus">Connecting to order feed...</p>
           </div>
         </div>
 
         <div class="k-header-actions">
           <label class="k-auto-toggle">
-            <input type="checkbox" id="autoRefreshToggle" checked>
-            <span>Auto-refresh (5s)</span>
+            <input type="checkbox" id="soundToggle">
+            <span>Sound alert</span>
           </label>
+          <label class="k-auto-toggle">
+            <input type="checkbox" id="autoRefreshToggle" checked>
+            <span>Live (5s)</span>
+          </label>
+          <button type="button" class="k-btn-ghost" id="createDemoOrderBtn">+ Test order</button>
           <button type="button" class="k-btn-ghost" id="refreshBtn">Refresh</button>
           <a class="k-btn-gold" href="/">← Storefront</a>
         </div>
@@ -38,27 +43,66 @@
         <div class="k-stat-card">
           <span>Active Queue</span>
           <strong id="statActive">0</strong>
+          <small id="statSubActive">0 cooking · 0 ready</small>
         </div>
         <div class="k-stat-card">
-          <span>Cooking Now</span>
-          <strong id="statPreparing">0</strong>
-        </div>
-        <div class="k-stat-card">
-          <span>Ready / En Route</span>
-          <strong id="statReady">0</strong>
+          <span>Total Orders</span>
+          <strong id="statTotal">0</strong>
+          <small id="statCompleted">0 completed</small>
         </div>
         <div class="k-stat-card">
           <span>Gross Sales</span>
-          <strong id="statRevenue">$0.00</strong>
+          <strong id="statRevenue">₦0</strong>
+          <small id="statAvg">Avg ₦0 / order</small>
+        </div>
+        <div class="k-stat-card">
+          <span>Payments</span>
+          <strong id="statPaid">₦0</strong>
+          <small id="statDue">₦0 due at handoff</small>
         </div>
       </section>
 
-      <div class="k-tabs" role="tablist" aria-label="Kitchen workspace views">
-        <button type="button" class="k-tab active" data-tab="orders" role="tab" aria-selected="true">Order Tickets <span id="ordersTabCount">0</span></button>
+      <div class="k-tabs" role="tablist" aria-label="Admin workspace views">
+        <button type="button" class="k-tab active" data-tab="orders" role="tab" aria-selected="true">Incoming Orders <span id="ordersTabCount">0</span></button>
         <button type="button" class="k-tab" data-tab="menu" role="tab" aria-selected="false">Menu Availability <span id="menuTabCount">18</span></button>
+        <button type="button" class="k-tab" data-tab="insights" role="tab" aria-selected="false">Insights</button>
       </div>
 
       <section id="ordersPanel" class="k-panel">
+        <div class="k-toolbar">
+          <div class="k-search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <input type="search" id="orderSearch" placeholder="Search #CMD ID, customer, phone, address, or dish..." aria-label="Search orders">
+          </div>
+
+          <div class="k-toolbar-selects">
+            <select id="fulfillmentFilter" aria-label="Filter by fulfillment">
+              <option value="All">All Fulfillment</option>
+              <option value="delivery">Delivery Only</option>
+              <option value="pickup">Pickup Only</option>
+            </select>
+
+            <select id="paymentFilter" aria-label="Filter by payment status">
+              <option value="All">All Payments</option>
+              <option value="Paid">Paid Online</option>
+              <option value="Due at handoff">Due at Handoff</option>
+            </select>
+
+            <select id="orderSort" aria-label="Sort orders">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="highest">Highest Total</option>
+            </select>
+
+            <div class="k-view-toggle" role="group" aria-label="View mode">
+              <button type="button" class="k-view-btn active" data-view-mode="board" aria-pressed="true">Board</button>
+              <button type="button" class="k-view-btn" data-view-mode="table" aria-pressed="false">Table</button>
+            </div>
+          </div>
+        </div>
+
         <div class="k-filters" id="orderFilters" role="group" aria-label="Filter tickets by status">
           <button type="button" class="k-filter active" data-status-filter="Active">Active</button>
           <button type="button" class="k-filter" data-status-filter="All">All Orders</button>
@@ -70,6 +114,25 @@
         </div>
 
         <div class="k-ticket-grid" id="ticketGrid" aria-live="polite"></div>
+
+        <div class="k-table-wrap" id="orderTableWrap" hidden>
+          <table class="k-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Age</th>
+                <th>Customer</th>
+                <th>Fulfillment</th>
+                <th>Items</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Total</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="orderTableBody"></tbody>
+          </table>
+        </div>
       </section>
 
       <section id="menuPanel" class="k-panel" hidden>
@@ -78,16 +141,49 @@
         </div>
         <div class="k-menu-list" id="kitchenMenuList"></div>
       </section>
+
+      <section id="insightsPanel" class="k-panel" hidden>
+        <div class="k-insights-grid">
+          <div class="k-insight-card">
+            <h3>Most Ordered Dishes</h3>
+            <p class="k-menu-hint">Ranked by total quantity across non-cancelled orders.</p>
+            <ol class="k-top-list" id="topDishesList"></ol>
+          </div>
+          <div class="k-insight-card">
+            <h3>Export &amp; Operations</h3>
+            <p class="k-menu-hint">Download the visible order ledger or test live kitchen alerts.</p>
+            <div class="k-insight-actions">
+              <button type="button" class="k-act-btn" id="exportCsvBtn">Export Orders CSV</button>
+              <button type="button" class="k-act-btn cancel" id="seedFromInsightsBtn">Send Test Order</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <!-- Order Detail Inspector Modal -->
+    <div class="k-modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle" aria-hidden="true" hidden>
+      <div class="k-modal-card">
+        <div class="k-modal-head">
+          <div>
+            <span class="k-ticket-id" id="orderModalId"></span>
+            <h2 id="orderModalTitle">Order Details</h2>
+          </div>
+          <button type="button" class="k-modal-close" id="closeOrderModal" aria-label="Close order details">×</button>
+        </div>
+        <div class="k-modal-body" id="orderModalBody"></div>
+        <div class="k-modal-foot" id="orderModalFoot"></div>
+      </div>
+    </div>
 
     <div class="k-pin-overlay" id="pinOverlay" hidden>
       <form class="k-pin-card" id="pinForm">
         <span class="k-mark" aria-hidden="true">CMD</span>
-        <h2>Kitchen Staff PIN</h2>
-        <p>Enter the kitchen PIN configured on the server to unlock order management.</p>
+        <h2>Admin &amp; Kitchen PIN</h2>
+        <p>Enter the PIN configured on the server to unlock order management.</p>
         <input type="password" id="pinInput" inputmode="numeric" placeholder="Enter PIN" required autocomplete="current-password">
         <p class="k-pin-error" id="pinError" aria-live="polite"></p>
-        <button type="submit" class="k-btn-gold">Unlock Board</button>
+        <button type="submit" class="k-btn-gold">Unlock Console</button>
       </form>
     </div>
 

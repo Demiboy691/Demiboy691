@@ -40,11 +40,11 @@ test('validateAndPriceOrder computes server-side pricing, promo, delivery, and t
   });
 
   assert.equal(result.error, undefined);
-  assert.equal(result.data.subtotal, 43.98);
-  assert.equal(result.data.discount, 4.4);
-  assert.equal(result.data.deliveryFee, 0);
-  assert.equal(result.data.tipAmount, 3.96);
-  assert.equal(result.data.total, 43.54);
+  assert.equal(result.data.subtotal, 36000);
+  assert.equal(result.data.discount, 3600);
+  assert.equal(result.data.deliveryFee, 2500);
+  assert.equal(result.data.tipAmount, 3240);
+  assert.equal(result.data.total, 38140);
 });
 
 test('validateCardDetails enforces Luhn check and valid expiry', () => {
@@ -65,6 +65,12 @@ test('HTTP API supports menu, availability toggle, card order, status updates, a
 
   const kitchenRes = await fetch(`${baseUrl}/kitchen`);
   assert.equal(kitchenRes.status, 200);
+
+  const adminRes = await fetch(`${baseUrl}/admin`);
+  assert.equal(adminRes.status, 200);
+
+  const orderPageRes = await fetch(`${baseUrl}/order`);
+  assert.equal(orderPageRes.status, 200);
 
   const imgRes = await fetch(`${baseUrl}/images/banga-soup.jpg`);
   assert.equal(imgRes.status, 200);
@@ -123,15 +129,21 @@ test('HTTP API supports menu, availability toggle, card order, status updates, a
   assert.equal(order.paymentStatus, 'Paid');
   assert.equal(order.paymentMethod, 'Visa •••• 4242');
 
-  // Advance status from kitchen board API
+  // Advance status and save staff note from admin console
   const patchOrder = await fetch(`${baseUrl}/api/orders/${order.id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: 'Preparing' })
+    body: JSON.stringify({ status: 'Preparing', adminNotes: 'Extra napkins packed' })
   });
   assert.equal(patchOrder.status, 200);
   const updated = await patchOrder.json();
   assert.equal(updated.order.status, 'Preparing');
+  assert.equal(updated.order.adminNotes, 'Extra napkins packed');
+
+  // Verify enriched stats
+  const ordersSnap = await fetch(`${baseUrl}/api/orders`).then((r) => r.json());
+  assert.equal(ordersSnap.stats.paidRevenue > 0, true);
+  assert.equal(ordersSnap.stats.topDishes[0].name, 'Puff Puff');
 
   // Verify optional KITCHEN_PIN enforcement
   process.env.KITCHEN_PIN = '4321';
@@ -157,6 +169,15 @@ test('HTTP API supports menu, availability toggle, card order, status updates, a
       headers: { 'x-kitchen-pin': '4321' }
     });
     assert.equal(authedOrders.status, 200);
+
+    const delUnauth = await fetch(`${baseUrl}/api/orders/${order.id}`, { method: 'DELETE' });
+    assert.equal(delUnauth.status, 401);
+
+    const delAuthed = await fetch(`${baseUrl}/api/orders/${order.id}`, {
+      method: 'DELETE',
+      headers: { 'x-kitchen-pin': '4321' }
+    });
+    assert.equal(delAuthed.status, 200);
   } finally {
     delete process.env.KITCHEN_PIN;
   }

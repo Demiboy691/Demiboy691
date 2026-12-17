@@ -24,6 +24,12 @@ const PUBLIC_ROUTES = new Map([
   ['/', 'index.html'],
   ['/index.html', 'index.html'],
   ['/food mau.html', 'index.html'],
+  ['/order', 'order.html'],
+  ['/order.html', 'order.html'],
+  ['/order.css', 'order.css'],
+  ['/order.js', 'order.js'],
+  ['/admin', 'kitchen.html'],
+  ['/admin.html', 'kitchen.html'],
   ['/kitchen', 'kitchen.html'],
   ['/kitchen.html', 'kitchen.html'],
   ['/food-style.css', 'food-style.css'],
@@ -220,25 +226,53 @@ function computeOrderStats(orders) {
   let activeOrders = 0;
   let preparingOrders = 0;
   let readyOrders = 0;
+  let completedOrders = 0;
   let revenue = 0;
+  let paidRevenue = 0;
+  let dueRevenue = 0;
+  let validCount = 0;
+  const dishCounts = new Map();
 
   for (const ord of orders) {
     if (ord.status !== 'Cancelled') {
-      revenue += Number(ord.total || 0);
+      const total = Number(ord.total || 0);
+      revenue += total;
+      validCount += 1;
+      if (ord.paymentStatus === 'Paid') {
+        paidRevenue += total;
+      } else {
+        dueRevenue += total;
+      }
+      for (const line of ord.items || []) {
+        const name = line.name || line.id;
+        dishCounts.set(name, (dishCounts.get(name) || 0) + Number(line.qty || 1));
+      }
     }
-    if (ord.status !== 'Cancelled' && ord.status !== 'Completed') {
-      if (ord.stageIndex < 2) activeOrders += 1;
+    if (ord.status === 'Completed') {
+      completedOrders += 1;
+    } else if (ord.status !== 'Cancelled') {
+      activeOrders += 1;
       if (ord.stageIndex === 1) preparingOrders += 1;
       if (ord.stageIndex === 2) readyOrders += 1;
     }
   }
+
+  const topDishes = [...dishCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([name, qty]) => ({ name, qty }));
 
   return {
     totalOrders: orders.length,
     activeOrders,
     preparingOrders,
     readyOrders,
-    revenue: Number(revenue.toFixed(2))
+    completedOrders,
+    revenue: Number(revenue.toFixed(2)),
+    paidRevenue: Number(paidRevenue.toFixed(2)),
+    dueRevenue: Number(dueRevenue.toFixed(2)),
+    averageOrderValue: validCount ? Number((revenue / validCount).toFixed(2)) : 0,
+    topDishes
   };
 }
 
@@ -395,7 +429,7 @@ async function createStripeCheckoutSession(orderData, origin) {
   params.set('cancel_url', `${origin}/?checkout=cancelled`);
 
   orderData.items.forEach((item, index) => {
-    params.set(`line_items[${index}][price_data][currency]`, 'usd');
+    params.set(`line_items[${index}][price_data][currency]`, 'ngn');
     params.set(`line_items[${index}][price_data][product_data][name]`, `${item.name} (${item.size}, ${item.spice})`);
     params.set(`line_items[${index}][price_data][unit_amount]`, String(Math.round(item.unitPrice * 100)));
     params.set(`line_items[${index}][quantity]`, String(item.qty));
@@ -403,7 +437,7 @@ async function createStripeCheckoutSession(orderData, origin) {
 
   if (orderData.deliveryFee > 0) {
     const idx = orderData.items.length;
-    params.set(`line_items[${idx}][price_data][currency]`, 'usd');
+    params.set(`line_items[${idx}][price_data][currency]`, 'ngn');
     params.set(`line_items[${idx}][price_data][product_data][name]`, 'Local Delivery');
     params.set(`line_items[${idx}][price_data][unit_amount]`, String(Math.round(orderData.deliveryFee * 100)));
     params.set(`line_items[${idx}][quantity]`, '1');
@@ -575,7 +609,7 @@ async function handleApi(req, res, url) {
     }
 
     sendJson(res, 200, {
-      orders: orders.slice(0, 50),
+      orders: orders.slice(0, 150),
       stats: computeOrderStats(orders)
     });
     return true;
@@ -624,20 +658,49 @@ async function handleApi(req, res, url) {
     if (req.method === 'PATCH') {
       const body = await parseJsonBody(req);
       const allowedStatuses = new Set(['Confirmed', 'Preparing', 'Ready', 'Completed', 'Cancelled']);
-      if (!allowedStatuses.has(body.status)) {
+      const allowedPayments = new Set(['Paid', 'Due at handoff']);
+
+      const hasStatus = typeof body.status === 'string';
+      const hasPayment = typeof body.paymentStatus === 'string';
+      const hasAdminNotes = typeof body.adminNotes === 'string';
+
+      if (!hasStatus && !hasPayment && !hasAdminNotes) {
+        sendJson(res, 400, { error: 'Nothing to update.' });
+        return true;
+      }
+      if (hasStatus && !allowedStatuses.has(body.status)) {
         sendJson(res, 400, { error: 'Invalid status. Allowed: Confirmed, Preparing, Ready, Completed, Cancelled.' });
         return true;
       }
-      if (body.status !== 'Cancelled' && !requireKitchenAuth(req, res)) {
+      if (hasPayment && !allowedPayments.has(body.paymentStatus)) {
+        sendJson(res, 400, { error: 'Invalid paymentStatus. Allowed: Paid, Due at handoff.' });
         return true;
       }
-      db.orders[index] = {
+
+      const isCustomerCancelOnly = hasStatus && body.status === 'Cancelled' && !hasPayment && !hasAdminNotes;
+      if (!isCustomerCancelOnly && !requireKitchenAuth(req, res)) {
+        return true;
+      }
+
+      const next = {
         ...db.orders[index],
-        status: body.status,
         updatedAt: Date.now()
       };
+      if (hasStatus) next.status = body.status;
+      if (hasPayment) next.paymentStatus = body.paymentStatus;
+      if (hasAdminNotes) next.adminNotes = body.adminNotes.trim().slice(0, 300);
+
+      db.orders[index] = next;
       writeDb(db);
       sendJson(res, 200, { order: enrichOrder(db.orders[index]) });
+      return true;
+    }
+
+    if (req.method === 'DELETE') {
+      if (!requireKitchenAuth(req, res)) return true;
+      const [removed] = db.orders.splice(index, 1);
+      writeDb(db);
+      sendJson(res, 200, { deleted: removed.id });
       return true;
     }
   }

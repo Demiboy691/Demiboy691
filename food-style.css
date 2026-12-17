@@ -2158,6 +2158,25 @@ select:focus-visible {
   height: 46px;
 }
 
+.cart-secondary-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.full-order-link {
+  padding: 5px 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--palm);
+}
+
+.full-order-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
 .clear-cart-btn {
   padding: 5px;
   border: 0;
